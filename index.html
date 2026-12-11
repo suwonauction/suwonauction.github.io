@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수원경매 데일리 12월 14일</title>
+<meta name="claude:search" content="수원시 법원경매 입찰 물건을 하루 단위로 모은 목록 페이지입니다. 사건번호, 동 이름, 건물명으로 검색하고 아파트, 다세대, 원룸, 오피스텔로 걸러 볼 수 있습니다. 물건마다 감정가, 최저가, 최저가율을 카드로 보여주고 사건번호를 복사할 수 있습니다. 경매 물건 게시판, 입찰 목록이라고도 합니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 법원 앞 게시판처럼 단정하고 실무적, 폰에서 빠르게 훑는 목록
+   IDEA: 입찰 법정 게시판의 사건 목록표
+   PICTURE: 오늘 물건 수와 유형 막대, 가격이 크게 보이는 사건 카드
+   COLOUR and TYPE: 남색 바탕, 흰 카드, 주황 최저가 / Noto Sans KR
+   LAYOUT: 상단 남색 띠, 검색과 필터, 카드 목록, 하단 상담 띠 */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#10161f);--card:light-dark(#fff,#18212d);--ink:light-dark(#1d232b,#e9edf2);--mute:light-dark(#7b8490,#93a0b0);--line:light-dark(#e4ddd1,#263242);--navy:#1f3a5f;--acc:light-dark(#d9480f,#ff7a3d);--gold:#ffd36b;--soft:light-dark(#fff1dc,#3a2a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:28px 0 26px}
+.top small{opacity:.75;font-size:14px}
+.top h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:4px 0 8px;font-weight:900;text-wrap:balance}
+.when{color:var(--gold);font-weight:700;font-size:16px}
+.cnt{display:flex;align-items:baseline;gap:8px;margin-top:18px}
+.cnt b{font-size:52px;line-height:1;color:var(--gold);font-weight:900}
+.bars{margin-top:12px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.5em 1fr 2.5em;align-items:center;gap:10px;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.bar span:last-child{text-align:right}
+</style>
+<header class="top"><div class="wrap">
+<small>수원경매 데일리 · 수원시 주거용 물건</small>
+<h1>12월 14일 월요일 입찰 목록</h1>
+<div class="when">오전 10:00 · 수원지방법원 광교신청사 101호 법정 · 경매7계</div>
+<div class="cnt"><b id="total"></b><span>건이 오늘 입찰에 나옵니다</span></div>
+<div class="bars" id="bars"></div>
+</div></header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.tools input{width:100%;font:16px 'Noto Sans KR',sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.tools input:focus{outline:none;border-color:var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chip{font:600 14px 'Noto Sans KR',sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip:focus-visible,.cp:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips select{margin-left:auto;font:14px 'Noto Sans KR',sans-serif;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.shown{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="사건번호, 동, 건물명 검색 (예: 55066, 세류동, 소노하임)" aria-label="물건 검색">
+<div class="chips" id="chips"></div>
+<div class="shown" id="shown"></div>
+</div></div>
+
+<style>
+.list{display:grid;gap:12px;padding:16px 0 8px}
+.it{background:var(--card);border-radius:16px;padding:18px 18px 16px;border:1px solid var(--line)}
+.r1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.typ{font-size:13px;font-weight:700;color:var(--navy);border:2px solid currentColor;border-radius:14px;padding:1px 10px;white-space:nowrap}
+:root[data-theme=dark] .typ{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .typ{color:var(--gold)}}
+.loc{font-size:13px;color:var(--mute)}
+.nm{font-size:20px;font-weight:900;margin:8px 0 2px;line-height:1.3}
+.ad{font-size:14px;color:var(--mute)}
+.pr{display:flex;align-items:flex-end;gap:12px;margin-top:12px;flex-wrap:wrap}
+.pr small{display:block;font-size:13px;color:var(--mute)}
+.g{font-size:16px;color:var(--mute);text-decoration:line-through;white-space:nowrap}
+.m{font-size:24px;font-weight:900;color:var(--acc);white-space:nowrap}
+.rt{margin-left:auto;background:var(--acc);color:#fff;font-weight:900;font-size:17px;padding:4px 12px;border-radius:10px;white-space:nowrap}
+.rt.full{background:var(--soft);color:var(--acc)}
+.r3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.cs{font-weight:700;font-size:15px}
+.cp{font:600 14px 'Noto Sans KR',sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--navy);background:transparent;color:var(--ink);cursor:pointer}
+.note{font-size:14px;margin-top:8px;color:var(--ink);background:var(--soft);border-radius:8px;padding:6px 10px}
+.warn{display:inline-block;margin-top:8px;background:#c92a2a;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:8px}
+.cs{background:none;border:0;padding:0;font:700 15px 'Noto Sans KR',sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;text-align:start}
+.det{margin-top:12px;border-top:2px solid var(--navy);padding-top:12px;font-size:14px}
+.det h4{margin:14px 0 6px;font-size:15px}
+.det h4:first-child{margin-top:0}
+.kv{display:grid;grid-template-columns:7em 1fr;gap:4px 10px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.risk{background:light-dark(#fff0f0,#3a1717);border-left:4px solid #c92a2a;padding:8px 10px;border-radius:6px}
+.ok{color:light-dark(#2b6b2b,#8fd18f);font-weight:700}
+.hist{width:100%;border-collapse:collapse}
+.hist td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.hist td:last-child{text-align:right;white-space:nowrap}
+.hist tr:last-child td{font-weight:700;color:var(--acc)}
+.aee p{margin:0 0 6px}.aee b{color:var(--mute);font-weight:500}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+<main class="wrap"><div class="list" id="list"></div></main>
+
+<style>
+.how{font-size:14px;color:var(--mute);padding:6px 0 18px}
+.how a{color:var(--acc)}
+.cta{background:var(--navy);color:#fff;padding:26px 0 30px;margin-top:10px}
+.cta h2{font-size:24px;margin:0 0 6px;line-height:1.25}
+.cta p{margin:0;opacity:.9}
+.cta b{color:var(--gold)}
+.src{font-size:13px;opacity:.65;margin-top:16px}
+</style>
+<div class="wrap how">사건번호를 누르면 매각물건명세서 요약·기일 내역·감정평가 요항을 볼 수 있어요. 사진·서류 원문은 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener">법원경매정보</a> → 경매물건 → 물건상세검색에서 사건번호로 확인하세요. 입찰 전 매각물건명세서와 현장 확인은 필수입니다.</div>
+<footer class="cta"><div class="wrap">
+<h2>낙찰받으셨나요? 그다음은 저희가 합니다</h2>
+<p>명도 · 도배 청소 수리 · 임차인 맞추기 · <b>주택관리</b>까지<br>수원 원룸·투룸 중개와 관리를 직접 해온 <b>다나와공인중개사</b>에 문의하세요.</p>
+<div class="src">출처: 법원경매정보(courtauction.go.kr), 2026년 12월 11일 조회. 기일 변경·취하가 있을 수 있으니 원문을 꼭 확인하세요.</div>
+</div></footer>
+
+<script>
+{
+const D=[["2025타경1660", 1, "경매7계", "아파트", "장안구", "조원동", "수원한일타운 131동 1506호", "장안구 조원동 881 수원한일타운 131동 15층1506호", 84.77, 580000000, 406000000, "신청채권자가 임차인에 대해 무상거주확인서 제출"], ["2025타경55066", 4, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 1102호", "권선구 권선동 1020-3 소노하임 11층1102호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 5, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 809호", "권선구 권선동 1020-3 소노하임 8층809호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 7, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 807호", "권선구 권선동 1020-3 소노하임 8층807호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 8, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 1108호", "권선구 권선동 1020-3 소노하임 11층1108호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 9, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 1104호", "권선구 권선동 1020-3 소노하임 11층1104호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 10, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 1103호", "권선구 권선동 1020-3 소노하임 11층1103호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 11, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 804호", "권선구 권선동 1020-3 소노하임 8층804호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 13, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 503호", "권선구 권선동 1020-3 소노하임 5층503호", 17.82, 174000000, 85260000, "도시형생활주택(원룸형)"], ["2025타경55066", 15, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 1107호", "권선구 권선동 1020-3 소노하임 11층1107호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 16, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 1106호", "권선구 권선동 1020-3 소노하임 11층1106호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 17, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 808호", "권선구 권선동 1020-3 소노하임 8층808호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 18, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 806호", "권선구 권선동 1020-3 소노하임 8층806호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 20, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 803호", "권선구 권선동 1020-3 소노하임 8층803호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 21, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 802호", "권선구 권선동 1020-3 소노하임 8층802호", 17.82, 170000000, 83300000, "도시형생활주택(원룸형)"], ["2025타경55066", 22, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 505호", "권선구 권선동 1020-3 소노하임 5층505호", 15.0, 149000000, 73010000, "도시형생활주택(원룸형)"], ["2025타경55066", 23, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 504호", "권선구 권선동 1020-3 소노하임 5층504호", 17.82, 174000000, 85260000, "도시형생활주택(원룸형)"], ["2025타경55066", 24, "경매7계", "원룸(도생)", "권선구", "권선동", "소노하임 501호", "권선구 권선동 1020-3 소노하임 5층501호", 15.0, 149000000, 73010000, "도시형생활주택(원룸형)"], ["2025타경55695", 2, "경매7계", "원룸", "팔달구", "인계동", "센트럴시티아리스타 706호", "팔달구 인계동 1036-13 센트럴시티아리스타 7층706호", 15.5, 141000000, 33854000, ""], ["2025타경57005", 1, "경매7계", "다세대", "권선구", "세류동", "세류동 465-15 나동 203호", "권선구 세류동 465-15 나동 2층203호", 68.13, 339000000, 166110000, ""], ["2025타경57005", 2, "경매7계", "다세대", "권선구", "세류동", "세류동 465-15 나동 502호", "권선구 세류동 465-15 나동 5층502호", 64.95, 329000000, 161210000, ""], ["2025타경57005", 3, "경매7계", "다세대", "권선구", "세류동", "세류동 465-15 나동 501호", "권선구 세류동 465-15 나동 5층501호", 44.66, 227000000, 111230000, ""], ["2025타경57005", 4, "경매7계", "다세대", "권선구", "세류동", "세류동 465-15 나동 402호", "권선구 세류동 465-15 나동 4층402호", 64.27, 326000000, 159740000, ""], ["2025타경57005", 5, "경매7계", "다세대", "권선구", "세류동", "세류동 465-15 나동 401호", "권선구 세류동 465-15 나동 4층401호", 58.93, 299000000, 146510000, ""], ["2025타경57005", 6, "경매7계", "다세대", "권선구", "세류동", "세류동 465-15 나동 301호", "권선구 세류동 465-15 나동 3층301호", 60.72, 308000000, 150920000, ""], ["2025타경57371", 1, "경매7계", "다세대", "권선구", "세류동", "21하우징 401호", "권선구 세류동 344-2 21하우징 4층401호", 53.51, 248000000, 173600000, ""], ["2025타경57499", 1, "경매7계", "아파트", "영통구", "원천동", "광교중흥에스클래스 101동 401호", "영통구 원천동 589 광교중흥에스클래스 101동 4층401호", 129.42, 2820000000, 1974000000, ""], ["2025타경57797", 1, "경매7계", "아파트", "장안구", "파장동", "동진아파트 406호", "장안구 파장동 213-5 동진아파트 4층406호", 72.75, 344000000, 240800000, ""], ["2025타경57840", 1, "경매7계", "오피스텔", "영통구", "이의동", "에듀하임1309 107동 207호", "영통구 이의동 1352 에듀하임1309오피스텔 107동 2층207호", 62.99, 447000000, 312900000, ""], ["2026타경50033", 1, "경매7계", "오피스텔", "권선구", "금곡동", "커낼파크 616호", "권선구 금곡동 1118-3 커낼파크 6층616호", 30.41, 159000000, 111300000, "신청채권자가 임차인 대항력 포기·임차권등기 말소 확약서 제출"]];
+const X={"cases": {"2025타경1660": {"nm": "부동산임의경매", "rcpt": "2025.09.04", "clm": 231764580, "first": "2019.8.16. 근저당권", "insu": "해당사항없음", "rmk": "2026.3.3.자 신청채권자가 임차인에 대해 점유자 무상거주확인서를 제출함", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "장안구 조원동 '장안구청' 북측 인근, 아파트·단독·다세대·근린생활시설·관공서·학교·공원 등 소재."], ["교통상황", "차량 출입 가능, 인근 버스정류장 소재."], ["건물의 구조", "철근콘크리트 23층(사용승인 1999.08.27) 중 15층 1506호. 현장조사 시 폐문부재."], ["이용상태", "아파트 (방3, 주방·거실, 화장실2)."]]}, "2025타경55066": {"nm": "부동산임의경매", "rcpt": "2025.03.12", "clm": 2889077966, "first": "2022.2.25. 근저당권", "insu": "해당사항없음", "rmk": "도시형생활주택(원룸형)으로 이용 중", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "대상물건은 수원시 권선구 권선동 '수원시청역(수인분당선)' 남서측 인근, 주변은 근린생활시설·업무시설·다세대·도시형생활주택·오피스텔 등이 있는 지역으로 주위환경 보통."], ["교통상황", "차량 접근 가능, 인근에 버스정류장과 지하철역(수인분당선) 소재."], ["건물의 구조", "철근콘크리트 12층 건물 중 제2층 제201호 외 23개호. 외벽 치장벽돌·외장타일, 내벽 벽지·일부 타일, 샷시 창호."], ["이용상태", "(1)~(3),(14) 근린생활시설, (4)~(13),(15)~(24) 도시형생활주택(원룸형)으로 이용 중."]]}, "2025타경55695": {"nm": "부동산강제경매", "rcpt": "2025.04.23", "clm": 148000000, "first": "2024.12.24. 압류", "insu": "매수인에게 대항할 수 있는 을구 순위 1번 임차권등기(2025.01.20.) 있음 (임대차보증금 148,000,000원, 전입 2021.12.14.). 배당에서 보증금이 전액 변제되지 않으면 잔액을 매수인이 인수함.", "rmk": "", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "팔달구 인계동 '수원시청' 북측 인근 상업지대, 업무·숙박·도시형생활주택·근린생활시설 소재."], ["교통상황", "인계로·권광로 버스정류장, 남측 수인분당선 수원시청역."], ["건물의 구조", "철근콘크리트 12층 도시형생활주택(원룸형) 중 7층 706호."], ["이용상태", "도시형생활주택(원룸형), 발코니 확장형."]]}, "2025타경57005": {"nm": "부동산임의경매", "rcpt": "2025.07.21", "clm": 782714491, "first": "2020.10.30. 근저당권", "insu": "해당사항없음", "rmk": "", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "수원시 권선구 세류동 '수원신곡초등학교' 남서측 인근, 단독·다세대·근린생활시설 혼재 지역."], ["교통상황", "차량 진출입 가능, 인근 버스정류장 소재."], ["건물의 구조", "철근콘크리트 5층 건물 중 제2층 제203호 외 5개호 (사용승인 2020.09.22). 외벽 화강석, 하이샷시."], ["이용상태", "공동주택(도시형생활 단지형 다세대)으로 이용 중."]]}, "2025타경57371": {"nm": "부동산강제경매", "rcpt": "2025.08.12", "clm": 225742300, "first": "2024.9.30. 가압류", "insu": "매수인에게 대항할 수 있는 을구 순위 1번 임차권등기(2024.9.19.) 있음 (임대차보증금 225,000,000원, 전입 2022.9.6.). 배당에서 보증금이 전액 변제되지 않으면 잔액을 매수인이 인수함.", "rmk": "", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "권선구 세류동 '수원신곡초등학교' 북서측 인근, 다세대·단독·근린생활시설 혼재."], ["교통상황", "차량 진출입 가능, 버스 교통 보통."], ["건물의 구조", "철근콘크리트 5층 (사용승인 2016.07.19), 외장석재."], ["이용상태", "도시형생활주택 단지형 다세대."]]}, "2025타경57499": {"nm": "부동산임의경매", "rcpt": "2025.08.21", "clm": 2240061636, "first": "2025.4.10. 근저당권", "insu": "해당사항없음", "rmk": "", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "영통구 원천동 '광교호수초등학교' 북측 인근, 대단위 아파트·근린생활시설."], ["교통상황", "버스정류장, 신분당선 광교중앙역 근거리."], ["건물의 구조", "철근콘크리트 39층 중 4층 401호."], ["이용상태", "아파트."]]}, "2025타경57797": {"nm": "부동산임의경매", "rcpt": "2025.09.09", "clm": 43899177, "first": "2016.8.23. 근저당권", "insu": "해당사항없음", "rmk": "", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "장안구 파장동 '중부지방국세청' 남동측 인근, 관공서·아파트·다세대·근린생활시설 혼재 주거지대."], ["교통상황", "차량 진출입 가능, 버스정류장 인근."], ["건물의 구조", "철근콘크리트 9층 (사용승인 1995.10.14) 중 4층 406호."], ["이용상태", "아파트."]]}, "2025타경57840": {"nm": "부동산임의경매", "rcpt": "2025.09.10", "clm": 356613877, "first": "2021.9.30. 근저당권", "insu": "해당사항없음", "rmk": "", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "영통구 이의동 '광교고등학교' 남서측 인근, 상업·업무·오피스텔·아파트·공원 혼재."], ["교통상황", "신분당선 광교중앙역, 버스정류장 인근."], ["건물의 구조", "지하4층·지상15층 중 2층 207호."], ["이용상태", "업무시설(오피스텔)."]]}, "2026타경50033": {"nm": "부동산강제경매", "rcpt": "2026.01.05", "clm": 164170000, "first": "2026.1.6. 경매개시결정", "insu": "해당사항없음", "rmk": "신청채권자가 2026.6.1. '임차보증금에 대해 우선변제권만 주장하고 대항력은 포기하며, 전액 변제받지 못해도 임차권등기를 말소하겠다'는 확약서를 제출함", "dec": "2026.12.21", "aee": [["위치 및 주위환경", "권선구 금곡동 '칠보초등학교' 북서측 인근, 아파트·근린생활시설·농지 혼재."], ["교통상황", "차량 출입 가능, 버스정류장 인근."], ["건물의 구조", "철근콘크리트 10층 (사용승인 2020.05.15) 중 6층 616호."], ["이용상태", "오피스텔."]]}}, "hist": {"2025타경1660|1": [["2026.11.11", "유찰", 580000000], ["2026.12.14", "진행 예정", 406000000]], "2025타경55066|4": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|5": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|7": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|8": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|9": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|10": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|11": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|13": [["2026.10.12", "유찰", 174000000], ["2026.11.11", "유찰", 121800000], ["2026.12.14", "진행 예정", 85260000]], "2025타경55066|15": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|16": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|17": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|18": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|20": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|21": [["2026.10.12", "유찰", 170000000], ["2026.11.11", "유찰", 119000000], ["2026.12.14", "진행 예정", 83300000]], "2025타경55066|22": [["2026.10.12", "유찰", 149000000], ["2026.11.11", "유찰", 104300000], ["2026.12.14", "진행 예정", 73010000]], "2025타경55066|23": [["2026.10.12", "유찰", 174000000], ["2026.11.11", "유찰", 121800000], ["2026.12.14", "진행 예정", 85260000]], "2025타경55066|24": [["2026.10.12", "유찰", 149000000], ["2026.11.11", "유찰", 104300000], ["2026.12.14", "진행 예정", 73010000]], "2025타경55695|2": [["2026.07.20", "유찰", 141000000], ["2026.09.01", "유찰", 98700000], ["2026.10.12", "유찰", 69090000], ["2026.11.11", "유찰", 48363000], ["2026.12.14", "진행 예정", 33854000]], "2025타경57005|1": [["2026.10.12", "유찰", 339000000], ["2026.11.11", "유찰", 237300000], ["2026.12.14", "진행 예정", 166110000]], "2025타경57005|2": [["2026.10.12", "유찰", 329000000], ["2026.11.11", "유찰", 230300000], ["2026.12.14", "진행 예정", 161210000]], "2025타경57005|3": [["2026.10.12", "유찰", 227000000], ["2026.11.11", "유찰", 158900000], ["2026.12.14", "진행 예정", 111230000]], "2025타경57005|4": [["2026.10.12", "유찰", 326000000], ["2026.11.11", "유찰", 228200000], ["2026.12.14", "진행 예정", 159740000]], "2025타경57005|5": [["2026.10.12", "유찰", 299000000], ["2026.11.11", "유찰", 209300000], ["2026.12.14", "진행 예정", 146510000]], "2025타경57005|6": [["2026.10.12", "유찰", 308000000], ["2026.11.11", "유찰", 215600000], ["2026.12.14", "진행 예정", 150920000]], "2025타경57371|1": [["2026.11.11", "유찰", 248000000], ["2026.12.14", "진행 예정", 173600000]], "2025타경57499|1": [["2026.11.11", "유찰", 2820000000], ["2026.12.14", "진행 예정", 1974000000]], "2025타경57797|1": [["2026.11.11", "유찰", 344000000], ["2026.12.14", "진행 예정", 240800000]], "2025타경57840|1": [["2026.11.11", "유찰", 447000000], ["2026.12.14", "진행 예정", 312900000]], "2026타경50033|1": [["2026.11.11", "유찰", 159000000], ["2026.12.14", "진행 예정", 111300000]]}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eok=n=>{const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);return e&&m?`${e}억 ${m.toLocaleString()}만`:e?`${e}억`:`${m.toLocaleString()}만`};
+const items=D.map(r=>({no:r[0],ser:r[1],dept:r[2],type:r[3],gu:r[4],dong:r[5],name:r[6],addr:r[7],m2:r[8],g:r[9],m:r[10],note:r[11],rate:Math.round(r[10]/r[9]*100)}));
+const grp=t=>t.startsWith('원룸')?'원룸':t;
+const types=['전체',...new Set(items.map(x=>grp(x.type)))];
+const count=t=>items.filter(x=>grp(x.type)===t).length;
+document.getElementById("total").textContent=items.length;
+const max=Math.max(...types.slice(1).map(count));
+document.getElementById('bars').innerHTML=types.slice(1).sort((a,b)=>count(b)-count(a)).map(t=>`<div class="bar"><span>${esc(t)}</span><i style="width:${count(t)/max*100}%"></i><span>${count(t)}건</span></div>`).join('');
+let cur='전체',sort='rate';
+const chips=document.getElementById('chips');
+chips.innerHTML=types.map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${t==='전체'}">${esc(t)}</button>`).join('')+`<select id="sort" aria-label="정렬"><option value="rate">최저가율 낮은 순</option><option value="min">최저가 낮은 순</option><option value="no">사건번호 순</option></select>`;
+const q=document.getElementById('q'),list=document.getElementById('list'),shown=document.getElementById('shown');
+const risky=x=>{const c=X.cases[x.no];return c&&c.insu&&c.insu!=='해당사항없음'};
+const won=n=>n==null?'-':eok(n)+'원';
+function detail(x){const c=X.cases[x.no]||{},hs=X.hist[x.no+'|'+x.ser]||[];
+return `<h4>사건 기본정보</h4><dl class="kv"><dt>사건명</dt><dd>${esc(c.nm||'')}</dd><dt>접수일</dt><dd>${esc(c.rcpt||'')}</dd><dt>청구금액</dt><dd>${won(c.clm)}</dd><dt>담당</dt><dd>수원지방법원 ${esc(x.dept)} · 031-210-1267</dd><dt>매각결정</dt><dd>${esc(c.dec||'')}</dd></dl>
+<h4>매각물건명세서 요약</h4><dl class="kv"><dt>최선순위</dt><dd>${esc(c.first||'')}</dd><dt>인수 권리</dt><dd>${risky(x)?`<div class="risk">${esc(c.insu)}</div>`:`<span class="ok">해당사항 없음</span>`}</dd>${c.rmk?`<dt>비고</dt><dd>${esc(c.rmk)}</dd>`:''}</dl>
+<h4>매각기일 내역</h4><table class="hist">${hs.map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td>${won(h[2])}</td></tr>`).join('')}</table>
+<h4>감정평가 요항</h4><div class="aee">${(c.aee||[]).map(a=>`<p><b>${esc(a[0])}</b><br>${esc(a[1])}</p>`).join('')}</div>`}
+function render(){
+  const s=q.value.trim().replace(/\s/g,'');
+  let v=items.filter(x=>(cur==='전체'||grp(x.type)===cur)&&(!s||(x.no+x.name+x.addr+x.dong+x.gu).replace(/\s/g,'').includes(s)));
+  v.sort(sort==='rate'?(a,b)=>a.rate-b.rate||a.m-b.m:sort==='min'?(a,b)=>a.m-b.m:(a,b)=>a.no.localeCompare(b.no)||a.ser-b.ser);
+  shown.textContent=`${v.length}건 표시 중`;
+  list.innerHTML=v.length?v.map(x=>`<article class="it">
+<div class="r1"><span class="loc">${esc(x.gu)} ${esc(x.dong)} · ${x.m2}㎡</span><span class="typ">${esc(x.type)}</span></div>
+<div class="nm">${esc(x.name)}</div><div class="ad">${esc(x.addr)}</div>
+<div class="pr"><div><small>감정가</small><span class="g">${eok(x.g)}</span></div><div><small>최저가</small><span class="m">${eok(x.m)}</span></div><span class="rt${x.rate>=100?' full':''}">${x.rate}%</span></div>
+${x.note?`<div class="note">${esc(x.note)}</div>`:''}
+${risky(x)?`<span class="warn">⚠ 임차인 보증금 인수 위험</span>`:''}
+<div class="r3"><button class="cs" data-k="${esc(x.no+'|'+x.ser)}" aria-expanded="false">${esc(x.no)} (물건${x.ser}) 상세 보기 ▾</button><button class="cp" data-c="${esc(x.no)}">사건번호 복사</button></div>
+<div class="det" hidden></div>
+</article>`).join(''):`<div class="empty">검색 결과가 없습니다. 다른 동 이름이나 사건번호로 찾아보세요.</div>`;
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.t;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
+document.getElementById('sort').addEventListener('change',e=>{sort=e.target.value;render()});
+q.addEventListener('input',render);
+list.addEventListener('click',async e=>{const s=e.target.closest('.cs');if(s){const card=s.closest('.it'),d=card.querySelector('.det'),x=items.find(i=>i.no+'|'+i.ser===s.dataset.k);const open=d.hidden;if(open&&!d.innerHTML)d.innerHTML=detail(x);d.hidden=!open;s.setAttribute('aria-expanded',open);s.textContent=`${x.no} (물건${x.ser}) ${open?'상세 닫기 ▴':'상세 보기 ▾'}`;return}
+const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='복사됨'}catch(err){b.textContent=b.dataset.c}setTimeout(()=>b.textContent='사건번호 복사',1500)});
+render();
+}
+</script>
+</body>
+</html>
