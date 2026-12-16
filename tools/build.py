@@ -115,6 +115,8 @@ def load(raw):
 
 def main(raw_path, out_path, asof):
     raw = json.load(open(raw_path))
+    # 지난 입찰일은 사이트에서 뺀다 (주간 데이터가 누적돼도 오늘 이후만 보이게)
+    raw = [r for r in raw if r[10] >= asof]
     items, cases, dates = load(raw)
     data = dict(dates=dates, items=items, cases=cases)
     meta = dict(src=f"출처: 법원경매정보(courtauction.go.kr), {asof[:4]}년 {int(asof[4:6])}월 {int(asof[6:])}일 조회. 기일 변경·취하가 있을 수 있으니 원문을 꼭 확인하세요.")
