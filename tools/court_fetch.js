@@ -97,7 +97,7 @@
       }
       const out = Object.values(G).map(g => { if (g[8].length > 1) g[8].forEach(u => { const m = String(u[2]).match(/([^\s]*\d+호)$/); if (m) u[2] = m[1]; }); const real = g._real, gam = g._gam; return {row: g.slice(0, 13), real, gam}; });
       // 실제가격/감정가 비율을 사건 단위로 붙여 둔다 (build.py가 호실별 가격 계산에 사용)
-      return {raw: out.map(o => { o.row[8].forEach(u => { if (!u[6]) u[6] = 0; }); o.row.push(o.real.map(v => v / o.gam)); return o.row; }), missing};
+      return {raw: out.map(o => { o.row[8].forEach(u => { if (!u[6]) u[6] = 0; }); o.row.push(o.real.map(v => +(v / o.gam).toFixed(6))); return o.row; }), missing};
     },
     exportChunks() {
       const {raw, missing} = this.exportRaw();
