@@ -59,27 +59,27 @@ def picks(items, k=4):
 
 
 CSS = """*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans CJK KR','Noto Sans KR',sans-serif;background:#f3efe8;width:720px}
-.wrap{padding:36px 32px 28px}.head{background:#1f3a5f;color:#fff;border-radius:22px;padding:28px 30px}
-.brand{font-size:20px;opacity:.8}.title{font-size:40px;font-weight:900;margin:6px 0 4px}.date{font-size:22px;color:#ffd36b;font-weight:700}
-.tot{margin-top:16px;font-size:20px}.tot b{font-size:34px;color:#ffd36b}
+body{font-family:'Noto Sans CJK KR','Noto Sans KR',sans-serif;background:#f1f2ec;width:720px}
+.wrap{padding:36px 32px 28px}.head{background:#1e4d3a;color:#fff;border-radius:22px;padding:28px 30px}
+.brand{font-size:20px;opacity:.8}.title{font-size:40px;font-weight:900;margin:6px 0 4px}.date{font-size:22px;color:#f2c94c;font-weight:700}
+.tot{margin-top:16px;font-size:20px}.tot b{font-size:34px;color:#f2c94c}
 .tbl{margin-top:14px;background:rgba(255,255,255,.1);border-radius:14px;padding:6px 18px}
 .r{display:grid;grid-template-columns:150px 1fr 120px 120px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15);font-size:19px}
 .r:last-child{border:0}.r b{font-size:24px}.r b small{font-size:17px;opacity:.8}.r span{opacity:.75;font-size:17px}
-.r em{font-style:normal;text-align:right}.r i{font-style:normal;font-weight:900;font-size:24px;color:#ffd36b}
-.stat{margin-top:16px;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;font-size:19px}.stat b{font-size:26px;color:#ffd36b}
-.sec{font-size:24px;font-weight:900;color:#1f3a5f;margin:26px 4px 0}
-.item{background:#fff;border-radius:18px;padding:22px 24px;margin-top:14px;box-shadow:0 2px 0 #e4ddd1}
+.r em{font-style:normal;text-align:right}.r i{font-style:normal;font-weight:900;font-size:24px;color:#f2c94c}
+.stat{margin-top:16px;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;font-size:19px}.stat b{font-size:26px;color:#f2c94c}
+.sec{font-size:24px;font-weight:900;color:#1e4d3a;margin:26px 4px 0}
+.item{background:#fff;border-radius:18px;padding:22px 24px;margin-top:14px;box-shadow:0 2px 0 #dde2d6}
 .top{display:flex;justify-content:space-between;align-items:center}
-.tag{background:#fff1dc;color:#b35c00;font-weight:800;font-size:18px;padding:5px 12px;border-radius:20px}.tag.bad{background:#ffe3e3;color:#c92a2a}
-.day{color:#1f3a5f;font-weight:700;font-size:18px;border:2px solid #1f3a5f;padding:3px 12px;border-radius:20px}
+.tag{background:#fbf1da;color:#b35c00;font-weight:800;font-size:18px;padding:5px 12px;border-radius:20px}.tag.bad{background:#ffe3e3;color:#c92a2a}
+.day{color:#1e4d3a;font-weight:700;font-size:18px;border:2px solid #1e4d3a;padding:3px 12px;border-radius:20px}
 .name{font-size:27px;font-weight:900;color:#222;margin-top:12px}.sub{font-size:17px;color:#888;margin-top:3px}
 .price{display:flex;align-items:flex-end;gap:14px;margin-top:14px}.price small{display:block;font-size:15px;color:#999}
-.g{font-size:22px;color:#999;text-decoration:line-through}.m{font-size:30px;color:#d9480f}.arrow{font-size:24px;color:#ccc;padding-bottom:4px}
-.rate{margin-left:auto;background:#d9480f;color:#fff;font-weight:900;font-size:22px;padding:6px 14px;border-radius:12px}
-.pcl{margin-top:12px;background:#eef4fb;border-radius:10px;padding:9px 14px;font-size:18px;color:#1f3a5f}.pcl b{font-weight:900}
+.g{font-size:22px;color:#999;text-decoration:line-through}.m{font-size:30px;color:#c2571a}.arrow{font-size:24px;color:#ccc;padding-bottom:4px}
+.rate{margin-left:auto;background:#c2571a;color:#fff;font-weight:900;font-size:22px;padding:6px 14px;border-radius:12px}
+.pcl{margin-top:12px;background:#e6f0ea;border-radius:10px;padding:9px 14px;font-size:18px;color:#1e4d3a}.pcl b{font-weight:900}
 .cm{margin-top:12px;font-size:18px;color:#555}.cm.bad{color:#c92a2a;font-weight:700}
-.foot{margin-top:20px;background:#1f3a5f;color:#fff;border-radius:18px;padding:20px 24px;font-size:19px;line-height:1.6}.foot b{color:#ffd36b}
+.foot{margin-top:20px;background:#1e4d3a;color:#fff;border-radius:18px;padding:20px 24px;font-size:19px;line-height:1.6}.foot b{color:#f2c94c}
 .src{text-align:center;font-size:14px;color:#a39a8c;margin-top:14px}"""
 
 
