@@ -92,6 +92,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR
 .m{font-size:24px;font-weight:900;color:var(--acc);white-space:nowrap}
 .rt{margin-left:auto;background:var(--acc);color:#fff;font-weight:900;font-size:17px;padding:4px 12px;border-radius:10px;white-space:nowrap}
 .rt.full{background:var(--soft);color:var(--acc)}
+.pc{margin-top:10px;font-size:14px;background:light-dark(#eef4fb,#16283d);border-radius:8px;padding:7px 10px;line-height:1.5}
+.pc b{color:light-dark(#1f3a5f,#ffd36b)}
+.pc small{color:var(--mute)}
 .warn{display:inline-block;margin-top:8px;font-weight:700;font-size:13px;padding:3px 10px;border-radius:8px;background:#c92a2a;color:#fff}
 .warn.soft{background:light-dark(#fff4d6,#3a3214);color:light-dark(#8a5a00,#ffd36b)}
 .r3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);flex-wrap:wrap}
@@ -118,7 +121,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR
 .cta p{margin:0;opacity:.9}.cta b{color:var(--gold)}
 .src{font-size:13px;opacity:.65;margin-top:16px}
 </style>
-<div class="wrap how">사건번호를 누르면 매각물건명세서 요약, 기일 내역, 감정평가 요항을 볼 수 있어요. 사진과 서류 원문은 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener">법원경매정보</a> → 경매물건 → 물건상세검색에서 사건번호로 확인하세요. 입찰 전 매각물건명세서와 현장 확인은 필수입니다.</div>
+<div class="wrap how">사건번호를 누르면 매각물건명세서 요약, 공시가격, 기일 내역, 감정평가 요항을 볼 수 있어요. 공시가격은 국토교통부 브이월드 자료예요. 사진과 서류 원문은 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener">법원경매정보</a> → 경매물건 → 물건상세검색에서 사건번호로 확인하세요. 입찰 전 매각물건명세서와 현장 확인은 필수입니다.</div>
 <footer class="cta"><div class="wrap">
 <h2>낙찰받으셨나요? 그다음은 저희가 합니다</h2>
 <p>명도 · 도배 청소 수리 · 임차인 맞추기 · <b>주택관리</b>까지<br>수원 원룸·투룸 중개와 관리를 직접 해온 <b>다나와공인중개사</b>에 문의하세요.</p>
@@ -166,6 +169,7 @@ function badge(x){return x.risk==='risk'?`<span class="warn">⚠ 임차인 보�
 function detail(x){const c=C[x.ck]||C[x.no]||{};
 return `<h4>사건 기본정보</h4><dl class="kv"><dt>사건명</dt><dd>${esc(c.nm)}</dd><dt>접수일</dt><dd>${esc(c.rcpt)}</dd><dt>청구금액</dt><dd>${won(c.clm)}</dd><dt>담당</dt><dd>수원지방법원 ${esc(x.dept)} · ${esc(c.tel)}</dd><dt>매각결정</dt><dd>${esc(c.dec)}</dd></dl>
 <h4>매각물건명세서 요약</h4><dl class="kv"><dt>최선순위</dt><dd>${esc(c.first)}</dd><dt>인수·주의</dt><dd>${x.risk?`<div class="risk">${esc([c.note,x.ins].filter(Boolean).join(' / '))}</div>`:`<span class="ok">인수 권리 표시 없음</span>${c.note?`<br>${esc(c.note)}`:''}`}</dd></dl>
+${x.pc?`<h4>공시가격·전세보증</h4><dl class="kv"><dt>${x.type==='단독/다가구'?'개별주택가격':'공동주택가격'}</dt><dd>${won(x.pc)} (${x.pcy}년)</dd>${x.lim?`<dt>보증 한도</dt><dd>약 ${won(x.lim)}<br><small>HUG 기준 공시가격 126%(140%×90%). 낙찰 후 대출 등 선순위 채권이 있으면 그만큼 줄어요.</small></dd>`:''}</dl>`:(x.type==='오피스텔'||x.type==='생숙')?`<h4>공시가격·전세보증</h4><p>오피스텔·생숙은 공동주택가격이 없어요. 국세청 기준시가로 따로 확인하세요.</p>`:''}
 <h4>매각기일 내역</h4><table class="hist">${x.hist.map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td>${won(h[2])}</td></tr>`).join('')}</table>
 ${c.loc||c.use?`<h4>감정평가 요항</h4><div class="aee">${c.loc?`<p><b>위치·주위환경</b><br>${esc(c.loc)}</p>`:''}${c.use?`<p><b>이용상태 등</b><br>${esc(c.use)}</p>`:''}</div>`:''}`}
 function render(){
@@ -178,6 +182,7 @@ function render(){
 <div class="r1"><span class="loc">${esc(x.si)} ${esc(x.gu)} ${esc(x.dong)} · ${x.m2}㎡</span><span class="typ">${esc(x.type)}</span></div>
 <div class="nm">${esc(x.name)}</div><div class="ad">${esc(x.addr)}</div>
 <div class="pr"><div><small>감정가</small><span class="g">${eok(x.g)}</span></div><div><small>최저가</small><span class="m">${eok(x.m)}</span></div><span class="rt${x.rate>=100?' full':''}">${x.rate}%</span></div>
+${x.pc?`<div class="pc">공시가격(${x.pcy}) <b>${eok(x.pc)}</b>${x.lim?` · 전세보증 한도 약 <b>${eok(x.lim)}</b> <small>(공시가 126%)</small>`:''}</div>`:''}
 ${badge(x)}
 <div class="r3"><button class="cs" data-k="${esc(x.no+'|'+x.ser)}" aria-expanded="false">${esc(x.no)} (물건${x.ser}) 상세 보기 ▾</button><button class="cp" data-c="${esc(x.no)}">사건번호 복사</button></div>
 <div class="det" hidden></div></article>`).join(''):`<div class="empty">조건에 맞는 물건이 없습니다.</div>`;

@@ -113,11 +113,25 @@ def load(raw):
     return items, cases, sorted(dates_meta.values(), key=lambda x: x['d'])
 
 
+def attach_prices(items, raw_path, prices_path=None):
+    """공시가격(브이월드) 붙이기. prices.json: {"사건번호@입찰일|물건번호": [공시가격, 기준연도]}"""
+    pp = prices_path or os.path.join(os.path.dirname(os.path.abspath(raw_path)), 'prices.json')
+    prices = json.load(open(pp)) if os.path.exists(pp) else {}
+    for i in items:
+        v = prices.get(f"{i['ck']}|{i['ser']}")
+        if v and v[0]:
+            i['pc'], i['pcy'] = v[0], v[1]
+            if i['type'] in ('아파트', '다세대', '원룸'):
+                i['lim'] = i['pc'] * 126 // 100
+    return items
+
+
 def main(raw_path, out_path, asof):
     raw = json.load(open(raw_path))
     # 지난 입찰일은 사이트에서 뺀다 (주간 데이터가 누적돼도 오늘 이후만 보이게)
     raw = [r for r in raw if r[10] >= asof]
     items, cases, dates = load(raw)
+    attach_prices(items, raw_path)
     data = dict(dates=dates, items=items, cases=cases)
     meta = dict(src=f"출처: 법원경매정보(courtauction.go.kr), {asof[:4]}년 {int(asof[4:6])}월 {int(asof[6:])}일 조회. 기일 변경·취하가 있을 수 있으니 원문을 꼭 확인하세요.")
     tpl = open(os.path.join(HERE, 'site_template.html')).read()
@@ -129,6 +143,7 @@ def main(raw_path, out_path, asof):
         leaks |= find_names(it['ins'])
     print('dates', [d['d'] for d in dates])
     print('items', len(items), dict(Counter((i['date'], '수원' if i['suwon'] else '그외') for i in items)))
+    print('prices', sum(1 for i in items if i.get('pc')), 'of', len(items))
     print('risk', dict(Counter(i['risk'] for i in items)), 'possible name leaks', leaks or 'none')
 
 

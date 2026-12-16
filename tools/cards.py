@@ -6,7 +6,7 @@
 import sys, os, json, html as H
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build import load  # noqa: E402
+from build import load, attach_prices  # noqa: E402
 
 DAYS = '월화수목금토일'
 SITE = 'suwonauction.github.io'
@@ -54,7 +54,7 @@ def picks(items, k=4):
  
             name = L['name'] if L['name'].startswith(L['dong']) else f"{L['dong']} {L['name']}"
             sub = f"{L['m2']:g}㎡ · {L['type']} · {L['no']}"
-        out.append(dict(tag=tag, bad=bad, name=name, sub=sub, g=L['g'], m=L['m'], rate=max(1, g['rate']), cm=cm, day=f"{int(L['date'][4:6])}/{int(L['date'][6:])} {wd(L['date'])}", multi=g['n'] >= 2))
+        out.append(dict(tag=tag, bad=bad, name=name, sub=sub, g=L['g'], m=L['m'], rate=max(1, g['rate']), cm=cm, day=f"{int(L['date'][4:6])}/{int(L['date'][6:])} {wd(L['date'])}", multi=g['n'] >= 2, pc=L.get('pc'), lim=L.get('lim')))
     return out
 
 
@@ -77,6 +77,7 @@ body{font-family:'Noto Sans CJK KR','Noto Sans KR',sans-serif;background:#f3efe8
 .price{display:flex;align-items:flex-end;gap:14px;margin-top:14px}.price small{display:block;font-size:15px;color:#999}
 .g{font-size:22px;color:#999;text-decoration:line-through}.m{font-size:30px;color:#d9480f}.arrow{font-size:24px;color:#ccc;padding-bottom:4px}
 .rate{margin-left:auto;background:#d9480f;color:#fff;font-weight:900;font-size:22px;padding:6px 14px;border-radius:12px}
+.pcl{margin-top:12px;background:#eef4fb;border-radius:10px;padding:9px 14px;font-size:18px;color:#1f3a5f}.pcl b{font-weight:900}
 .cm{margin-top:12px;font-size:18px;color:#555}.cm.bad{color:#c92a2a;font-weight:700}
 .foot{margin-top:20px;background:#1f3a5f;color:#fff;border-radius:18px;padding:20px 24px;font-size:19px;line-height:1.6}.foot b{color:#ffd36b}
 .src{text-align:center;font-size:14px;color:#a39a8c;margin-top:14px}"""
@@ -87,6 +88,7 @@ def item_html(p):
     return f"""<div class=item><div class=top><span class="tag{' bad' if p['bad'] else ''}">{e(p['tag'])}</span><span class=day>{e(p['day'])}</span></div>
 <div class=name>{e(p['name'])}</div><div class=sub>{e(p['sub'])}</div>
 <div class=price><div><small>감정가{' (최저 호실)' if p['multi'] else ''}</small><b class=g>{eok(p['g'])}</b></div><div class=arrow>→</div><div><small>최저가</small><b class=m>{eok(p['m'])}</b></div><div class=rate>{p['rate']}%</div></div>
+{f"<div class=pcl>공시가격 <b>{eok(p['pc'])}</b>" + (f" · 전세보증 한도 약 <b>{eok(p['lim'])}</b>" if p.get('lim') else '') + "</div>" if p.get('pc') else ''}
 <div class="cm{' bad' if p['bad'] else ''}">{e(p['cm'])}</div></div>"""
 
 
@@ -109,6 +111,7 @@ def render(html_str, png):
 
 def daily(raw_path, date, png, asof=None):
     items, cases, dates = load(json.load(open(raw_path)))
+    attach_prices(items, raw_path, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'prices.json'))
     asof = asof or date
     day = [i for i in items if i['date'] == date]
     sw = [i for i in day if i['suwon']]
@@ -127,6 +130,7 @@ def daily(raw_path, date, png, asof=None):
 
 def weekly(raw_path, d1, d2, png, asof):
     items, cases, dates = load(json.load(open(raw_path)))
+    attach_prices(items, raw_path, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'prices.json'))
     wk = [i for i in items if d1 <= i['date'] <= d2]
     ds = [d for d in dates if d1 <= d['d'] <= d2]
     rows = ''.join(f"<div class=r><b>{int(d['d'][4:6])}/{int(d['d'][6:])} <small>{wd(d['d'])}</small></b><span>{d['dept']}</span><em>수원 <i>{sum(1 for i in wk if i['date']==d['d'] and i['suwon'])}</i></em><em>그 외 <i>{sum(1 for i in wk if i['date']==d['d'] and not i['suwon'])}</i></em></div>" for d in ds)
