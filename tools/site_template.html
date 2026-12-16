@@ -18,6 +18,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ask{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 14px 'Noto Sans KR',sans-serif;min-height:40px;padding:0 14px;border-radius:10px;background:#fee500;color:#191919;text-decoration:none;border:0}
+.ask:focus-visible,.fab:focus-visible,.bigask:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.askbox{margin-top:16px;padding:12px;border-radius:12px;background:var(--soft)}
+.askbox p{margin:0 0 8px}
+.bigask{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font:700 17px 'Noto Sans KR',sans-serif;padding:14px 22px;border-radius:14px;background:#fee500;color:#191919;text-decoration:none}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:6px;font:700 15px 'Noto Sans KR',sans-serif;padding:12px 18px;border-radius:999px;background:#fee500;color:#191919;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:#1d232b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;text-align:center}
+body{padding-bottom:70px}
 </style>
 </head>
 <body>
@@ -125,13 +134,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR
 <footer class="cta"><div class="wrap">
 <h2>낙찰받으셨나요? 그다음은 저희가 합니다</h2>
 <p>명도 · 도배 청소 수리 · 임차인 맞추기 · <b>주택관리</b>까지<br>수원 원룸·투룸 중개와 관리를 직접 해온 <b>다나와공인중개사</b>에 문의하세요.</p>
+<a class="bigask" href="https://open.kakao.com/o/seaM0G1i" target="_blank" rel="noopener" data-msg="수원경매 사이트 보고 문의드려요.">💬 카톡으로 상담하기</a>
 <div class="src" id="src"></div>
 </div></footer>
+<a class="fab" href="https://open.kakao.com/o/seaM0G1i" target="_blank" rel="noopener" data-msg="수원경매 사이트 보고 문의드려요.">💬 카톡 상담</a>
 
 <script>
 {
 const DATA=__DATA__;
 const META=__META__;
+const KAKAO='https://open.kakao.com/o/seaM0G1i';
+const askMsg=x=>`${x.no} 물건${x.ser} ${x.name} (입찰 ${x.date?String(x.date).slice(4,6)+'/'+String(x.date).slice(6):''}) 문의드려요.`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eok=n=>{const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);return e&&m?`${e}억 ${m.toLocaleString()}만`:e?`${e}억`:`${m.toLocaleString()}만`};
 const won=n=>n==null?'-':eok(n)+'원';
@@ -171,7 +184,8 @@ return `<h4>사건 기본정보</h4><dl class="kv"><dt>사건명</dt><dd>${esc(c
 <h4>매각물건명세서 요약</h4><dl class="kv"><dt>최선순위</dt><dd>${esc(c.first)}</dd><dt>인수·주의</dt><dd>${x.risk?`<div class="risk">${esc([c.note,x.ins].filter(Boolean).join(' / '))}</div>`:`<span class="ok">인수 권리 표시 없음</span>${c.note?`<br>${esc(c.note)}`:''}`}</dd></dl>
 ${x.pc?`<h4>공시가격·전세보증</h4><dl class="kv"><dt>${x.type==='단독/다가구'?'개별주택가격':'공동주택가격'}</dt><dd>${won(x.pc)} (${x.pcy}년)</dd>${x.lim?`<dt>보증 한도</dt><dd>약 ${won(x.lim)}<br><small>HUG 기준 공시가격 126%(140%×90%). 낙찰 후 대출 등 선순위 채권이 있으면 그만큼 줄어요.</small></dd>`:''}</dl>`:(x.type==='오피스텔'||x.type==='생숙')?`<h4>공시가격·전세보증</h4><p>오피스텔·생숙은 공동주택가격이 없어요. 국세청 기준시가로 따로 확인하세요.</p>`:''}
 <h4>매각기일 내역</h4><table class="hist">${x.hist.map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td>${won(h[2])}</td></tr>`).join('')}</table>
-${c.loc||c.use?`<h4>감정평가 요항</h4><div class="aee">${c.loc?`<p><b>위치·주위환경</b><br>${esc(c.loc)}</p>`:''}${c.use?`<p><b>이용상태 등</b><br>${esc(c.use)}</p>`:''}</div>`:''}`}
+${c.loc||c.use?`<h4>감정평가 요항</h4><div class="aee">${c.loc?`<p><b>위치·주위환경</b><br>${esc(c.loc)}</p>`:''}${c.use?`<p><b>이용상태 등</b><br>${esc(c.use)}</p>`:''}</div>`:''}
+<div class="askbox"><p>이 물건이 궁금하시면 카톡으로 물어보세요. 버튼을 누르면 사건번호가 복사돼요. 채팅창에 붙여넣기만 하시면 됩니다.</p><a class="ask" href="${KAKAO}" target="_blank" rel="noopener" data-msg="${esc(askMsg(x))}">💬 이 물건 상담하기</a></div>`}
 function render(){
   const s=q.value.trim().replace(/\s/g,'');
   let v=tabs[tab].filter(x=>(area==='전체'||x.area===area)&&(type==='전체'||x.type===type)&&(!s||(x.no+x.name+x.addr+x.dong+x.si+x.gu).replace(/\s/g,'').includes(s)));
@@ -184,7 +198,7 @@ function render(){
 <div class="pr"><div><small>감정가</small><span class="g">${eok(x.g)}</span></div><div><small>최저가</small><span class="m">${eok(x.m)}</span></div><span class="rt${x.rate>=100?' full':''}">${x.rate}%</span></div>
 ${x.pc?`<div class="pc">공시가격(${x.pcy}) <b>${eok(x.pc)}</b>${x.lim?` · 전세보증 한도 약 <b>${eok(x.lim)}</b> <small>(공시가 126%)</small>`:''}</div>`:''}
 ${badge(x)}
-<div class="r3"><button class="cs" data-k="${esc(x.no+'|'+x.ser)}" aria-expanded="false">${esc(x.no)} (물건${x.ser}) 상세 보기 ▾</button><button class="cp" data-c="${esc(x.no)}">사건번호 복사</button></div>
+<div class="r3"><button class="cs" data-k="${esc(x.no+'|'+x.ser)}" aria-expanded="false">${esc(x.no)} (물건${x.ser}) 상세 보기 ▾</button><div class="btns"><button class="cp" data-c="${esc(x.no)}">사건번호 복사</button><a class="ask" href="${KAKAO}" target="_blank" rel="noopener" data-msg="${esc(askMsg(x))}">💬 상담</a></div></div>
 <div class="det" hidden></div></article>`).join(''):`<div class="empty">조건에 맞는 물건이 없습니다.</div>`;
   more.hidden=v.length<=limit; more.textContent=`더 보기 (${v.length-limit}건 남음)`;
 }
@@ -200,6 +214,7 @@ more.addEventListener('click',()=>{limit+=40;render()});
 window.addEventListener('hashchange',()=>{const p=parseHash();if(p.d&&p.d!==date)setDate(p.d);if(p.t&&p.t!==tab){setTab(p.t)}else{header();render()}});
 list.addEventListener('click',async e=>{const s=e.target.closest('.cs');if(s){const card=s.closest('.it'),d=card.querySelector('.det'),x=items.find(i=>i.no+'|'+i.ser===s.dataset.k);const open=d.hidden;if(open&&!d.innerHTML)d.innerHTML=detail(x);d.hidden=!open;s.setAttribute('aria-expanded',open);s.textContent=`${x.no} (물건${x.ser}) ${open?'상세 닫기 ▴':'상세 보기 ▾'}`;return}
 const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='복사됨'}catch(err){b.textContent=b.dataset.c}setTimeout(()=>b.textContent='사건번호 복사',1500)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-msg]');if(!a)return;const m=a.dataset.msg;try{navigator.clipboard&&navigator.clipboard.writeText(m).catch(()=>{})}catch(err){}let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='문의 문구가 복사됐어요. 카톡 채팅창에 붙여넣기 하세요.';clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),3500)});
 header();render();
 }
 </script>
