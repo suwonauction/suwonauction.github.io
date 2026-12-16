@@ -25,6 +25,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR
 .askbox p{margin:0 0 8px}
 .bigask{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font:700 17px 'Noto Sans KR',sans-serif;padding:14px 22px;border-radius:14px;background:#fee500;color:#191919;text-decoration:none}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:6px;font:700 15px 'Noto Sans KR',sans-serif;padding:12px 18px;border-radius:999px;background:#fee500;color:#191919;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.ovb{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ovi{font-size:40px;line-height:1}
+.ovt{font-size:21px;font-weight:800;margin:10px 0 12px;line-height:1.4}
+.ovm{font-size:14px;background:var(--soft);border-radius:10px;padding:10px;margin:0 0 10px;word-break:keep-all}
+.ovs{font-size:14px;color:var(--mute);margin:0 0 16px}
+.ovgo{display:block;padding:14px;border-radius:12px;background:#fee500;color:#191919;font-weight:800;font-size:17px;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:#1d232b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;text-align:center}
 body{padding-bottom:70px}
 </style>
@@ -185,7 +192,7 @@ return `<h4>사건 기본정보</h4><dl class="kv"><dt>사건명</dt><dd>${esc(c
 ${x.pc?`<h4>공시가격·전세보증</h4><dl class="kv"><dt>${x.type==='단독/다가구'?'개별주택가격':'공동주택가격'}</dt><dd>${won(x.pc)} (${x.pcy}년)</dd>${x.lim?`<dt>보증 한도</dt><dd>약 ${won(x.lim)}<br><small>HUG 기준 공시가격 126%(140%×90%). 낙찰 후 대출 등 선순위 채권이 있으면 그만큼 줄어요.</small></dd>`:''}</dl>`:(x.type==='오피스텔'||x.type==='생숙')?`<h4>공시가격·전세보증</h4><p>오피스텔·생숙은 공동주택가격이 없어요. 국세청 기준시가로 따로 확인하세요.</p>`:''}
 <h4>매각기일 내역</h4><table class="hist">${x.hist.map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td>${won(h[2])}</td></tr>`).join('')}</table>
 ${c.loc||c.use?`<h4>감정평가 요항</h4><div class="aee">${c.loc?`<p><b>위치·주위환경</b><br>${esc(c.loc)}</p>`:''}${c.use?`<p><b>이용상태 등</b><br>${esc(c.use)}</p>`:''}</div>`:''}
-<div class="askbox"><p>이 물건이 궁금하시면 카톡으로 물어보세요. 버튼을 누르면 사건번호가 복사돼요. 채팅창에 붙여넣기만 하시면 됩니다.</p><a class="ask" href="${KAKAO}" target="_blank" rel="noopener" data-msg="${esc(askMsg(x))}">💬 이 물건 상담하기</a></div>`}
+<div class="askbox"><p>이 물건이 궁금하시면 카톡으로 물어보세요. 버튼을 누르면 사건번호가 복사돼요. 카톡 채팅창에 넣어주세요.</p><a class="ask" href="${KAKAO}" target="_blank" rel="noopener" data-msg="${esc(askMsg(x))}">💬 이 물건 상담하기</a></div>`}
 function render(){
   const s=q.value.trim().replace(/\s/g,'');
   let v=tabs[tab].filter(x=>(area==='전체'||x.area===area)&&(type==='전체'||x.type===type)&&(!s||(x.no+x.name+x.addr+x.dong+x.si+x.gu).replace(/\s/g,'').includes(s)));
@@ -214,7 +221,12 @@ more.addEventListener('click',()=>{limit+=40;render()});
 window.addEventListener('hashchange',()=>{const p=parseHash();if(p.d&&p.d!==date)setDate(p.d);if(p.t&&p.t!==tab){setTab(p.t)}else{header();render()}});
 list.addEventListener('click',async e=>{const s=e.target.closest('.cs');if(s){const card=s.closest('.it'),d=card.querySelector('.det'),x=items.find(i=>i.no+'|'+i.ser===s.dataset.k);const open=d.hidden;if(open&&!d.innerHTML)d.innerHTML=detail(x);d.hidden=!open;s.setAttribute('aria-expanded',open);s.textContent=`${x.no} (물건${x.ser}) ${open?'상세 닫기 ▴':'상세 보기 ▾'}`;return}
 const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='복사됨'}catch(err){b.textContent=b.dataset.c}setTimeout(()=>b.textContent='사건번호 복사',1500)});
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-msg]');if(!a)return;const m=a.dataset.msg;try{navigator.clipboard&&navigator.clipboard.writeText(m).catch(()=>{})}catch(err){}let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='문의 문구가 복사됐어요. 카톡 채팅창에 붙여넣기 하세요.';clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),3500)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-msg]');if(!a)return;e.preventDefault();const m=a.dataset.msg,u=a.href;try{navigator.clipboard&&navigator.clipboard.writeText(m).catch(()=>{})}catch(err){}
+let o=document.querySelector('.ov');if(o)o.remove();o=document.createElement('div');o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+o.innerHTML=`<div class="ovb"><div class="ovi">📋</div><p class="ovt">사건번호가 복사됐어요,<br>채팅창에 넣어주세요</p><p class="ovm">${esc(m)}</p><p class="ovs">채팅 입력창을 길게 누르고 <b>붙여넣기</b>를 누르세요</p><a class="ovgo" href="${esc(u)}">💬 카톡 열기</a></div>`;
+document.body.appendChild(o);const go=o.querySelector('.ovgo');go.focus();const tm=setTimeout(()=>{location.href=u},2500);
+go.addEventListener('click',()=>clearTimeout(tm));o.addEventListener('click',ev=>{if(ev.target===o){clearTimeout(tm);o.remove()}});});
+window.addEventListener('pageshow',()=>{const o=document.querySelector('.ov');if(o)o.remove()});
 header();render();
 }
 </script>
