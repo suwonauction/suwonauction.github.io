@@ -22,7 +22,26 @@ def wd(d):
     return DAYS[datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).weekday()]
 
 
-def picks(items, k=4):
+CAUTION = ('유치권', '지분', '대지권', '인수', '철회', '법정지상권', '위반건축물')
+
+
+def case_notes(raw_path):
+    """사건번호 → 매각물건명세서 비고 + 비고란 (특수 권리 문구 확인용)."""
+    try:
+        return {r[0]: (r[7] or '') + ' ' + (r[12] or '' if isinstance(r[12], str) else '') for r in json.load(open(raw_path))}
+    except Exception:
+        return {}
+
+
+def best_apt(groups, notes):
+    """첫 줄에 올릴 '볼만한 아파트': 인수 위험·특수 권리 문구 없는 단독 아파트 중 최저가율 낮은 순."""
+    cand = [g for g in groups if not g['risk'] and g['n'] == 1 and g['lead']['type'] == '아파트'
+            and not any(w in notes.get(g['lead']['no'], '') for w in CAUTION)]
+    cand.sort(key=lambda g: (g['rate'], not g['lead'].get('pc'), -g['fails'], abs(g['lead']['m2'] - 84.9)))
+    return cand[0] if cand else None
+
+
+def picks(items, k=4, notes=None):
     by = defaultdict(list)
     for i in items:
         by[i['ck']].append(i)
@@ -31,15 +50,20 @@ def picks(items, k=4):
         lead = min(xs, key=lambda x: x['g'])
         fails = sum(1 for h in lead['hist'] if h[1] == '유찰')
         groups.append(dict(xs=xs, lead=lead, n=len(xs), risk=lead['risk'] == 'risk', rate=round(lead['m'] / lead['g'] * 100), fails=fails))
-    safe = [g for g in groups if not g['risk']]
+    apt = best_apt(groups, notes or {})
+    safe = [g for g in groups if not g['risk'] and g is not apt]
+    k -= 1 if apt else 0
     multi = sorted([g for g in safe if g['n'] >= 3], key=lambda g: -g['n'])[:2]
     rest = sorted([g for g in safe if g not in multi], key=lambda g: (g['rate'], -g['lead']['g']))
-    chosen = multi + rest[:k - len(multi)]
+    chosen = ([apt] if apt else []) + multi + rest[:k - len(multi)]
     risky = sorted([g for g in groups if g['risk']], key=lambda g: g['rate'])[:1]
     out = []
     for g in chosen + risky:
         L = g['lead']
-        if g['risk']:
+        if g is apt:
+            bad, tag = False, '🏙 볼만한 아파트'
+            cm = (f"{g['fails']}회 유찰. " if g['fails'] else '첫 입찰. ') + '인수 권리 표시 없음'
+        elif g['risk']:
             tag, bad = '⚠️ 싸 보이지만 주의', True
             cm = f"{g['fails']}회 유찰. 임차인 보증금 인수 위험이 있어요. 매각물건명세서 확인 필수"
         else:
@@ -123,7 +147,7 @@ def daily(raw_path, date, png, asof=None):
     head = f"""<div class=head><div class=brand>수원경매 데일리</div><div class=title>오늘의 수원 입찰 물건</div>
 <div class=date>{date[:4]}.{date[4:6]}.{date[6:]} ({wd(date)}) 오전 10:00 · 수원지법 {meta['place']} · {meta['dept']}</div>
 <div class=stat>오늘 수원시 주거용 물건 <b>{len(sw)}건</b> · 그 외(용인·화성·오산) {len(day) - len(sw)}건<br>{summary}</div></div>"""
-    body = '<div class=sec>오늘 눈여겨볼 물건</div>' + ''.join(item_html(p) for p in picks(sw))
+    body = '<div class=sec>오늘 눈여겨볼 물건</div>' + ''.join(item_html(p) for p in picks(sw, notes=case_notes(raw_path)))
     render(page(head, body, asof), png)
     return dict(total=len(day), suwon=len(sw))
 
@@ -138,7 +162,7 @@ def weekly(raw_path, d1, d2, png, asof):
     head = f"""<div class=head><div class=brand>수원경매 위클리</div><div class=title>다음 주 수원 입찰 예정</div>
 <div class=date>{d1[:4]}.{d1[4:6]}.{d1[6:]} ({wd(d1)}) ~ {int(d2[4:6])}.{int(d2[6:])} ({wd(d2)}) · 수원지방법원</div>
 <div class=tot>주거용 물건 <b>{len(wk)}건</b> · 수원 {s}건 · 그 외 {len(wk) - s}건</div><div class=tbl>{rows}</div></div>"""
-    body = '<div class=sec>이번 주 눈여겨볼 물건</div>' + ''.join(item_html(p) for p in picks([i for i in wk if i['suwon']]))
+    body = '<div class=sec>이번 주 눈여겨볼 물건</div>' + ''.join(item_html(p) for p in picks([i for i in wk if i['suwon']], notes=case_notes(raw_path)))
     render(page(head, body, asof), png)
     return dict(total=len(wk), suwon=s, dates=[d['d'] for d in ds])
 
