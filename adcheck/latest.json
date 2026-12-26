@@ -1,0 +1,9 @@
+{
+ "update": {
+  "version": "2026.12.24.2",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.24.2.exe",
+  "sha256": "ef61045e5de20ca07c918dff4b6f1266513a62ffc27d7dca540fbc47345a2b1b",
+  "notes": "첫 판매용 버전 (직방·다방·피터팬·당근)"
+ },
+ "sig": "BimOgxBFksUw0VyGFd2Ji7U8ZW2SmB5qx8He/fVNxHOeXO6kj4f93YXfDyL1fIPoURdEiNp+nsW+oykqN1KwDw=="
+}
