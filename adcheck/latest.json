@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.29.2",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.2.exe",
-  "sha256": "dcb4b0ef31944e6dfc0efbf8057cf1f0bd21a4ee8cad39cfeb5686dcf16d1575",
-  "notes": "직원 계정 잠그기·풀기, 내 비밀번호 바꾸기"
+  "version": "2026.12.29.3",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.3.exe",
+  "sha256": "822159136e1ca2cb5eabc78bdd02c5c6c3d96316a45afe4af7b3e4976ee9fc90",
+  "notes": "검수는 한 번에 하나 (진행 중이면 그 화면으로), 직원 잠그기·내 비밀번호"
  },
- "sig": "io2mZKvBt0i12fyQwGDYKFaK4jhVtg4x5COC8XJBXjU8MmYHK2wwxqUaa1mCOZdJODkdWP52PWub8+ewsC07Aw=="
+ "sig": "14SrcxUrK2+bv4nsJrrCZtMsEdtjesslKDTsLneBCZvMPfhOww+ZCpvjoTN9cJwW9h73n6riMTT99enyaWXyCQ=="
 }
