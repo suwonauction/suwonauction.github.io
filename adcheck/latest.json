@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.29.4",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.4.exe",
+  "version": "2026.12.29.5",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.5.exe",
   "sha256": "c3cb479445ab8c51b12487c6bcc809c6b41edd3441a56af57048daba0a01fd30",
-  "notes": "광고 1건 검수(우리 광고만), 직방·다방·피터팬 사이트별 검수"
+  "notes": "전용면적이 대장과 안 맞으면 위험"
  },
- "sig": "TC0OFo1MXwLQUGziC0IKVwPz8db7Ewx4uYUs+B2U4urQ1ImBmOrZ+Hp1lLtPqsrjqOrZqL9YXh5opar2MDpGBg=="
+ "sig": "iRRhVNqjTsS73enu3/JttfT4l9MddLDvyroOykfG/icfBhdhpghnSmWO7O+DMTFdA1VJqGO+SJXzdNeXb0BrDg=="
 }
