@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.29.3",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.3.exe",
-  "sha256": "822159136e1ca2cb5eabc78bdd02c5c6c3d96316a45afe4af7b3e4976ee9fc90",
-  "notes": "검수는 한 번에 하나 (진행 중이면 그 화면으로), 직원 잠그기·내 비밀번호"
+  "version": "2026.12.29.4",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.4.exe",
+  "sha256": "c3cb479445ab8c51b12487c6bcc809c6b41edd3441a56af57048daba0a01fd30",
+  "notes": "광고 1건 검수(우리 광고만), 직방·다방·피터팬 사이트별 검수"
  },
- "sig": "14SrcxUrK2+bv4nsJrrCZtMsEdtjesslKDTsLneBCZvMPfhOww+ZCpvjoTN9cJwW9h73n6riMTT99enyaWXyCQ=="
+ "sig": "TC0OFo1MXwLQUGziC0IKVwPz8db7Ewx4uYUs+B2U4urQ1ImBmOrZ+Hp1lLtPqsrjqOrZqL9YXh5opar2MDpGBg=="
 }
