@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.29.6",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.6.exe",
-  "sha256": "b5f41ad52a8b69786d274bac0ac0dea8aaa27deeafa63b977e8663830be44776",
-  "notes": "대장과 안 맞으면 위험(승강기 포함), 근생 광고+대장 세부용도(사무소·의원 등) 통과"
+  "version": "2026.12.29.7",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.7.exe",
+  "sha256": "8093d59a8a1fc2d08bc1f27a86d5db352b4874053f15202b0b1a8d5f17cac511",
+  "notes": "결과 화면 안내 문구 정리(위반건축물·참고용)"
  },
- "sig": "9csphuUmwkJ+pPZcCmxybWDLmk3bgEhq8W6Tc7FF9aMjrWGuSRz+goIlEKsZVhM/pJIfgEOdrBDeRgGDODGxCw=="
+ "sig": "zWjrwKRVH5/k9WP7eCW0YPTFQp7Y9aaegh66oVVvoPzI+/lzoZj5LQJfpoUOfz8NZyaV0UG3pltYxlwpIgyHAw=="
 }
