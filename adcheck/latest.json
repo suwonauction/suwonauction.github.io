@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.26.2",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.26.2.exe",
-  "sha256": "b4b458ee0e44dcc679cd8b318d0d386ff8a30555e9ea5b25cf916eeb2ec6ee65",
-  "notes": "당근 제외(직방·다방·피터팬), 주차대수 기준 변경, 확인필요 묶어 보기"
+  "version": "2026.12.29.1",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.1.exe",
+  "sha256": "ffdcbdede40282499ec859a1d901f2ac7d788105c3415eb26ceb00918af3e645",
+  "notes": "체험판 3일·정식 2년, 위반건축물 항목 삭제(대장에서 직접 확인 안내)"
  },
- "sig": "XynUMRB2Lv9mqGaynpkG6YeRGwqQvkhFb8rBp2F8Rs4oEHwn+hd548OCegVAvVL9yGOhJHeJsKWw24TOguqYCA=="
+ "sig": "n74y7w8auWrHGb+irKc9g9T0h8RttfYVT0MNxX6CcTrFCmsUpCVoprhOomCU2Ww/tVDn5WEZB4/cEZKw5lBKAg=="
 }
