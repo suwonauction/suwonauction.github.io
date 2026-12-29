@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.29.10",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.10.exe",
-  "sha256": "b68f24f3040e9a717881b8d5824af658f5d391b50a4a3d7b87782aaf589d32e8",
-  "notes": "설정에 허가 파일 바꾸기 버튼"
+  "version": "2026.12.29.11",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.29.11.exe",
+  "sha256": "580e050d5cbd8299c9a3335dd67b7a545b4fea985f44b8f02e921e3b1582a908",
+  "notes": "설정: 허가 파일 바꾸기 버튼"
  },
- "sig": "Jg/bBbOLgtxhF0k8mlQ9drrTGDpaZII3mbblMmQyX+949g9mG+pD5JbRyxhAmo8H384nv9/CRzOCuNAHo0AmBA=="
+ "sig": "Xgiih4mnzS4OEpotGjr9/TsoaWo+3DvgPZg2l4vq10aQ3R1dfu/lak7ovcIFHC1MPX/6N/UBVHzmHfONp8VzCQ=="
 }
