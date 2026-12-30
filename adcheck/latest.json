@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.30.1",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.30.1.exe",
-  "sha256": "0a018321c2cec39274f71b5484e97ea8651f822266f28dc90c9eb19e79129a6b",
-  "notes": "체험 종료 후 자동 정리, 실행 파일 보호 강화"
+  "version": "2026.12.30.2",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.30.2.exe",
+  "sha256": "b12f838d0b3790efe923e6da780d53822eeb6a063b2085d81f91898b51120a73",
+  "notes": "AdChecker 새 로고와 아이콘"
  },
- "sig": "bSjWJLMDSxFw2xZj92dlJ/5ehQ+3sYd7hCzW2RQXJUOiPzuRyGJBH5+72ixgIacKgg5545l7f9sRdWJpr62gAg=="
+ "sig": "oILesa8BZPaCq1O0yUv/EcgYEbtQm5pfSwVDBHbsA82O1BV0Oiv19ApDvZ/j4kwLWHUr+o7aoCjJl4FSHyNHDA=="
 }
