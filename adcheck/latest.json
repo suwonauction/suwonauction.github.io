@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.31.1",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.31.1.exe",
-  "sha256": "6b762ab01e32f7c02fe37ff71a60985e8817fd10421e2d530f7bd2ee7f141dae",
-  "notes": "로그인 화면 문구 수정"
+  "version": "2026.12.31.2",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.31.2.exe",
+  "sha256": "999e60c1c21158605ff2db533a2f28633664928c7af36a8cfa3bcbb48293b789",
+  "notes": "작업 표시줄 끄기 고침"
  },
- "sig": "AhV4PFsGIvxuGFv8s3hE8Dzqe1RFKZZW9/oWGO9xQmT51GAYiwM4bRpLL71wU0ikeVPvYUJoFH4eO5RsjVJ+Dw=="
+ "sig": "8uFvSxaRs2rICU1kQip1bWj298M19YG6KumJhfSqnKrI0Ulq6bBXlbhQJpRBHm0N0ROLz4GZA8zLzJ7H8ErYCA=="
 }
