@@ -1,9 +1,9 @@
 {
  "update": {
-  "version": "2026.12.30.2",
-  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.30.2.exe",
-  "sha256": "b12f838d0b3790efe923e6da780d53822eeb6a063b2085d81f91898b51120a73",
-  "notes": "AdChecker 새 로고와 아이콘"
+  "version": "2026.12.31.1",
+  "url": "https://suwonauction.github.io/adcheck/AdChecker-2026.12.31.1.exe",
+  "sha256": "6b762ab01e32f7c02fe37ff71a60985e8817fd10421e2d530f7bd2ee7f141dae",
+  "notes": "로그인 화면 문구 수정"
  },
- "sig": "oILesa8BZPaCq1O0yUv/EcgYEbtQm5pfSwVDBHbsA82O1BV0Oiv19ApDvZ/j4kwLWHUr+o7aoCjJl4FSHyNHDA=="
+ "sig": "AhV4PFsGIvxuGFv8s3hE8Dzqe1RFKZZW9/oWGO9xQmT51GAYiwM4bRpLL71wU0ikeVPvYUJoFH4eO5RsjVJ+Dw=="
 }
