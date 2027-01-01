@@ -62,7 +62,7 @@ def ymd(s):
 
 
 def risk_of(txt):
-    has = re.search(r'인수|말소되지 않는', txt)
+    has = re.search(r'인수|말소되지 않', txt)
     waive = re.search(r'대항력(은|을)?\s?포기|대항력 포기', txt)
     return 'warn' if (has and waive) else ('risk' if has else '')
 
